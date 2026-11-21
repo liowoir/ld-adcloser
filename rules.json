@@ -1,0 +1,14 @@
+{
+  "_說明": "kill_classes 命中就關；never_classes 永遠不碰；kill_title 是標題的正規表示式，要同時屬於雷電行程才算",
+  "kill_classes": ["adframe"],
+  "kill_title": [],
+  "never_classes": [
+    "LDPlayerMainFrame",
+    "RenderWindow",
+    "subWin",
+    "LDMultiPlayerFrame",
+    "LDRemoteLoginFrame",
+    "dnmultiplayerFrame"
+  ],
+  "min_interval_sec": 2.0
+}

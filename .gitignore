@@ -1,0 +1,5 @@
+__pycache__/
+*.log
+*.lock
+hosts.原始備份
+samples/
