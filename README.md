@@ -4,6 +4,18 @@
 
 雷電路徑 `C:\LDPlayer\LDPlayer14`，版本 14.0.25.2。
 
+## 直接使用（免安裝 Python）
+
+到 Releases 下載 `ld-adcloser-*-win64.zip`，解壓縮後：
+
+- 雙擊 `ldadcloser.exe` — 背景常駐（無視窗，單一實例），自動關閉雷電的 `adframe` 廣告視窗
+- `ldadcloser.exe --stop` — 停止背景執行的那一個
+- `ldadcloser.exe --dry-run` — 只記錄會關什麼，不真的關（看 `ldadcloser.log`）
+- `rules.json` 放在 exe 旁邊，可自行修改，免重開
+- 開機自動啟動：把 exe 的捷徑放進 `shell:startup`
+
+以下的 hosts 封鎖與推廣程式停用腳本需要原始碼版（`block_ads.ps1`、`disable_partner.ps1`）。
+
 ## 一、廣告網域封鎖（hosts）
 
 `dnplayer.exe` 內嵌 `https://ad.ldplayer.net`，UI 廣告位從那裡抓；`leidians.config` 的 `adLoadtime` 是上次抓取時戳。

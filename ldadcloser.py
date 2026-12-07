@@ -18,7 +18,10 @@ from datetime import datetime
 
 import ldwin
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+if getattr(sys, "frozen", False):
+    HERE = os.path.dirname(os.path.abspath(sys.executable))
+else:
+    HERE = os.path.dirname(os.path.abspath(__file__))
 RULES_PATH = os.path.join(HERE, "rules.json")
 LOG_PATH = os.path.join(HERE, "ldadcloser.log")
 UNKNOWN_PATH = os.path.join(HERE, "unknown.log")
@@ -42,6 +45,43 @@ def log(path, msg):
         print(line, end="")
     except Exception:
         pass
+
+
+DEFAULT_RULES = {
+    "kill_classes": ["adframe"],
+    "kill_title": [],
+    "never_classes": [
+        "LDPlayerMainFrame", "RenderWindow", "subWin",
+        "LDMultiPlayerFrame", "LDRemoteLoginFrame", "dnmultiplayerFrame",
+    ],
+    "min_interval_sec": 2.0,
+}
+
+
+def ensure_rules_file():
+    """exe 旁邊沒有 rules.json 就寫出預設的（之後可自行修改，會熱載入）。"""
+    if not os.path.exists(RULES_PATH):
+        with open(RULES_PATH, "w", encoding="utf-8") as f:
+            json.dump(DEFAULT_RULES, f, ensure_ascii=False, indent=2)
+
+
+def stop_running():
+    """--stop：結束背景執行中的那一個。"""
+    try:
+        pid = int(open(LOCK_PATH, encoding="utf-8").read().strip())
+    except Exception:
+        print("沒有在跑。")
+        return 0
+    h = ldwin.kernel32.OpenProcess(0x0001, False, pid)  # PROCESS_TERMINATE
+    if h:
+        ldwin.kernel32.TerminateProcess(h, 0)
+        ldwin.kernel32.CloseHandle(h)
+    try:
+        os.remove(LOCK_PATH)
+    except Exception:
+        pass
+    print("已停止。")
+    return 0
 
 
 def load_rules():
@@ -130,6 +170,9 @@ def main():
         pass
     dry_run = "--dry-run" in sys.argv
     once = "--once" in sys.argv
+    if "--stop" in sys.argv:
+        return stop_running()
+    ensure_rules_file()
     rules = load_rules()
 
     if not once and not acquire_lock():
